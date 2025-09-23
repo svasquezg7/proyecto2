@@ -3,31 +3,32 @@ name: CI/CD Angular Docker
 on:
   push:
     branches:
-      - main   # Se ejecuta cada vez que subes cambios a main
+      - main
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
 
     steps:
-      # 1 Descargar repositorio
+      # 1️⃣ Descargar repositorio
       - name: Checkout repository
         uses: actions/checkout@v3
 
-      # 2 Instalar Node.js
+      # 2️⃣ Instalar Node.js
       - name: Set up Node.js
         uses: actions/setup-node@v3
         with:
           node-version: '22'
 
-      #  Instalar dependencias de Angular
+      # 3️⃣ Instalar dependencias de Angular
       - name: Install dependencies
         run: npm install
 
-      #  Build de Angular
+      # 4️⃣ Build de Angular
       - name: Build Angular
         run: npm run build --prod
 
-      #  Login a GitHub Container Registry (GHCR)
+      # 5️⃣ Login a GitHub Container Registry (GHCR)
       - name: Log in to GHCR
         uses: docker/login-action@v2
         with:
@@ -35,15 +36,15 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GHCR_PAT }}
 
-      #  Construir imagen Docker
+      # 6️⃣ Construir imagen Docker
       - name: Build Docker image
         run: docker build -t ghcr.io/svasquezg7/proyecto2:latest .
 
-      #  Subir imagen a GHCR
+      # 7️⃣ Subir imagen a GHCR
       - name: Push Docker image
         run: docker push ghcr.io/svasquezg7/proyecto2:latest
 
-      #  Deploy en VPS
+      # 8️⃣ Deploy en VPS usando SSH
       - name: Deploy to VPS
         uses: appleboy/ssh-action@v0.1.6
         with:
